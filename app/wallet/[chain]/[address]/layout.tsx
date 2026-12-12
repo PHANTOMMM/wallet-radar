@@ -1,8 +1,10 @@
+import { Balance } from "@/components/Balance";
 import type { Metadata } from "next";
 import { ErrorBox } from "@/components/Errors";
 import { VisitTracker } from "@/components/HomeClient";
 import { WatchButton } from "@/components/WatchButton";
-import { Addr, Panel, Stat } from "@/components/Panels";
+import { explorerUrl } from "@/lib/chains";
+
 import { TabLink } from "@/components/TabLink";
 import { wantAddr, wantChain } from "@/lib/page";
 import { AppError, loadWallet } from "@/lib/server";
@@ -30,24 +32,17 @@ export default async function WalletLayout({ children, params }: { children: Rea
   try { w = await loadWallet(chain, address); }
   catch (e) {
     const m = e instanceof AppError ? e.message : "Could not load this wallet right now";
-    return <ErrorBox title="Could not read this wallet" message={m} hint="Try again in a moment. If it keeps happening, the network may be busy or switched off for this key." />;
+    return <ErrorBox title="Could not read this wallet" message={m} hint="Check the network and try again. No balance is shown when data is unavailable." />;
   }
   const f = flow(inWindow(w, "24h"));
   const base = (t: string) => walletHref(chain.id, address, t);
   return (
-    <main className="space-y-4">
-      <Panel title={`${chain.name} wallet`} right={<WatchButton chain={chain.id} address={address} balance={w.balance} asOf={w.asOf} />}>
-        <div className="num flex flex-wrap items-center gap-x-2 break-all text-sm"><span className="break-all">{address}</span><Addr chain={chain} address={address} label="explorer" /></div>
-        <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4 lg:grid-cols-7">
-          <Stat label="Network" value={chain.name} />
-          <Stat label="Balance" value={usd(w.balance)} />
-          <Stat label="Assets" value={String(w.holdings.length)} />
-          <Stat label="Txs sent" value={w.txCount.toLocaleString("en-US")} />
-          <Stat label="24h in" value={usd(f.incoming)} tone="in" />
-          <Stat label="24h out" value={usd(f.outgoing)} tone="out" />
-          <Stat label="24h net" value={`${f.net >= 0 ? "+" : ""}${usd(f.net)}`} tone={f.net >= 0 ? "in" : "out"} />
-        </div>
-      </Panel>
+    <main className="wallet space-y-4">
+<section className="identity">
+<div className="account"><details><summary><span className="hash">{short(address)}</span> <span>{chain.name}</span></summary><p className="hash break-all">{address}</p><a href={explorerUrl(chain,"address",address)} target="_blank" rel="noopener noreferrer">View on explorer ↗</a></details><WatchButton chain={chain.id} address={address} balance={w.balance} asOf={w.asOf}/></div>
+<Balance value={usd(w.balance)} />
+<div className="daily"><span className={f.net>=0?"text-accent":"text-out"}>{f.net>=0?"+":""}{usd(f.net)}</span> net flow in 24h</div>
+<details className="stats"><summary>{w.holdings.length} assets, {w.txCount.toLocaleString("en-US")} transactions sent</summary><p>Received in 24h: {usd(f.incoming)}<br/>Sent in 24h: {usd(f.outgoing)}</p></details></section>
       <nav className="scroll-x -mx-1 flex gap-1 px-1" aria-label="Wallet sections">
         {[["Overview", ""], ["Transactions", "transactions"], ["Flow", "flow"], ["Assets", "assets"]].map(([l, t]) => (
           <TabLink key={l} href={base(t)} label={l} />
@@ -60,4 +55,3 @@ export default async function WalletLayout({ children, params }: { children: Rea
     </main>
   );
 }
-

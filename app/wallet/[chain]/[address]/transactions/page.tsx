@@ -41,6 +41,7 @@ export default async function Transactions({ params, searchParams }: { params: P
     <Panel title={`Transactions · ${rows.length}`} right={<PillTabs active={win} items={WINDOWS.map((x) => ({ key: x, label: x, href: href({ w: x, n: null }) }))} />}>
       <form action={base} className="mb-3 flex gap-2">
         <input type="hidden" name="w" value={win} />
+        {cp && <input type="hidden" name="cp" value={cp} />}
         {kind !== "all" && <input type="hidden" name="k" value={kind} />}
         {depth > 1 && <input type="hidden" name="d" value={depth} />}
         <input name="q" defaultValue={q} placeholder="Search hash, address, name or token" aria-label="Search transactions" spellCheck={false}
@@ -59,7 +60,7 @@ export default async function Transactions({ params, searchParams }: { params: P
           <Link href={href({ cp: null, q: null, n: null })} className="text-accent hover:underline">Clear</Link>
         </div>
       )}
-      {rows.length === 0 ? <p className="text-sm text-mute">Nothing matches.</p> : <ul className="divide-y divide-line">{rows.slice(0, n).map((t) => <TxRow key={t.id} t={t} chain={chain} asOf={w.asOf} />)}</ul>}
+      {rows.length === 0 ? <p className="text-sm text-mute">No matching transactions. <Link className="text-accent" href={`${base}?w=30d`}>Reset filters and show 30 days</Link></p> : <ul className="divide-y divide-line">{rows.slice(0, n).map((t) => <TxRow key={t.id} t={t} chain={chain} asOf={w.asOf} />)}</ul>}
       {rows.length > n && <Link href={href({ n: n + 50 })} scroll={false} className="mt-3 block rounded-md border border-line py-2 text-center text-xs text-mute hover:text-ink">Show more ({rows.length - n} left)</Link>}
       {w.truncated && depth < 4 && (
         <Link href={href({ d: depth + 1 })} scroll={false} className="mt-3 block rounded-md border border-accent/40 py-2 text-center text-xs text-accent hover:bg-raised">

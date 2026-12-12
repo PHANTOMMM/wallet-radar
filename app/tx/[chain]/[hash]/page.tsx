@@ -21,14 +21,15 @@ export default async function TxPage({ params }: { params: Promise<P> }) {
   const p = await params; const chain = wantChain(p.chain), hash = wantHash(p.hash);
   let t;
   try { t = await loadTx(chain, hash); }
-  catch (e) { if (e instanceof AppError && e.status === 404) notFound(); return <ErrorBox title="Transaction not found" message={e instanceof AppError ? e.message : "Could not load this transaction"} hint={`Check the network: this hash must exist on ${chain.name}.`} />; }
+  catch (e) { if (e instanceof AppError && e.status === 404) notFound(); return <ErrorBox title="Could not read this transaction" message={e instanceof AppError ? e.message : "Could not load this transaction"} hint={`Check the network: this hash must exist on ${chain.name}.`} />; }
   const tone = t.status === "success" ? "text-accent" : t.status === "failed" ? "text-out" : "text-mute";
   return (
-    <main className="space-y-4">
+    <main className="detail space-y-4">
+      <h1>Transaction details</h1>
       <Panel title={`${chain.name} transaction`} right={<a href={explorerUrl(chain, "tx", hash)} target="_blank" rel="noopener noreferrer" className="text-xs text-mute hover:text-ink">Open in explorer ↗</a>}>
         <div className="num break-all text-sm">{t.hash}</div>
         <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
-          <div><div className="text-[11px] uppercase tracking-[0.08em] text-faint">Status</div><div className={`mt-1 text-lg capitalize ${tone}`}>{t.status}</div></div>
+          <div><div className="text-sm text-faint">Status</div><div className={`mt-1 text-lg capitalize ${tone}`}>{t.status}</div></div>
           <Stat wrap label="Time" value={t.ts ? fmtTime(t.ts) : "Pending"} />
           <Stat label="Block" value={t.block ? t.block.toLocaleString("en-US") : "·"} />
           <Stat label="Method" value={t.method ?? "Transfer"} />

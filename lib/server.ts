@@ -10,15 +10,8 @@ export const parseChain = (id: string): Chain | null => (CHAINS.some((c) => c.id
 
 export class AppError extends Error { constructor(public status: number, message: string) { super(message); } }
 
-const store = new Map<string, { t: number; v: unknown }>();
-async function memo<T>(k: string, ttl: number, fn: () => Promise<T>): Promise<T> {
-  const hit = store.get(k);
-  if (hit && Date.now() - hit.t < ttl) return hit.v as T;
-  const v = await fn();
-  store.set(k, { t: Date.now(), v });
-  if (store.size > 400) store.delete(store.keys().next().value!);
-  return v;
-}
+import { memo } from "./memo";
+
 function keyOrThrow() {
   const k = process.env.ALCHEMY_API_KEY;
   if (!k) throw new AppError(503, "Live data is not configured");

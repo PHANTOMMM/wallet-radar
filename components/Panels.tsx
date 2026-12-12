@@ -9,9 +9,9 @@ export const KIND_LABEL: Record<TxKind, string> = { in: "Received", out: "Sent",
 
 export function Panel({ title, right, children, className = "" }: { title: string; right?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`min-w-0 rounded-lg border border-line bg-surface ${className}`}>
+    <section className={`panel min-w-0 rounded-lg border border-line bg-surface ${className}`}>
       <header className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-4 py-2.5">
-        <h2 className="text-[11px] font-medium uppercase tracking-[0.08em] text-mute">{title}</h2>
+        <h2 className="text-base font-bold tracking-tight">{title}</h2>
         {right}
       </header>
       <div className="p-4">{children}</div>
@@ -22,7 +22,7 @@ export function Panel({ title, right, children, className = "" }: { title: strin
 export function Stat({ label, value, tone, wrap }: { label: string; value: string; tone?: "in" | "out"; wrap?: boolean }) {
   return (
     <div className="min-w-0">
-      <div className="text-[11px] uppercase tracking-[0.08em] text-faint">{label}</div>
+      <div className="text-sm text-mute">{label}</div>
       <div className={`num mt-1 ${wrap ? "break-words text-base leading-snug" : "truncate text-lg"} ${tone === "in" ? "text-accent" : tone === "out" ? "text-out" : "text-ink"}`}>{value}</div>
     </div>
   );
@@ -43,7 +43,7 @@ export function PillTabs({ items, active }: { items: { label: string; href: stri
 export function Addr({ chain, address, label, type = "address" }: { chain: Chain; address: string; label?: string; type?: "address" | "token" }) {
   return (
     <span className="inline-flex max-w-full items-center gap-1.5">
-      <Link href={type === "token" ? tokenHref(chain.id, address) : walletHref(chain.id, address)} className="num truncate hover:text-accent hover:underline">{label ?? short(address)}</Link>
+      <Link href={type === "token" ? tokenHref(chain.id, address) : walletHref(chain.id, address)} className="hash truncate hover:text-accent hover:underline">{label ?? short(address)}</Link>
       <a href={explorerUrl(chain, type === "token" ? "token" : "address", address)} target="_blank" rel="noopener noreferrer" className="shrink-0 text-faint hover:text-ink" aria-label="Open in block explorer" title="Open in block explorer">↗</a>
     </span>
   );
@@ -59,7 +59,7 @@ function ActivityChart({ txs, win, asOf }: { txs: Tx[]; win: Window; asOf: numbe
   const max = Math.max(1, ...data);
   return (
     <svg viewBox={`0 0 ${buckets * 10} 44`} className="h-14 w-full" preserveAspectRatio="none" role="img" aria-label={`Transactions per bucket over ${win}`}>
-      {data.map((v, i) => <rect key={i} x={i * 10 + 1.5} width={7} y={44 - (v / max) * 42 - 1} height={Math.max(1, (v / max) * 42)} rx={1} fill={i === buckets - 1 ? "var(--color-accent)" : "#2d333a"} />)}
+      {data.map((v, i) => <rect key={i} x={i * 10 + 1.5} width={7} y={44 - (v / max) * 42 - 1} height={Math.max(1, (v / max) * 42)} rx={1} fill={i === buckets - 1 ? "var(--color-accent)" : "var(--color-faint)"} />)}
     </svg>
   );
 }
@@ -68,12 +68,10 @@ export function ActivityPanel({ w, win, hrefFor }: { w: Wallet; win: Window; hre
   const a = activity(w, win);
   const txs = inWindow(w, win);
   return (
-    <Panel title="Activity radar" right={<PillTabs active={win} items={WINDOWS.map((x) => ({ key: x, label: x, href: hrefFor(x) }))} />}>
-      <div className="flex items-end gap-4">
-        <div className="num text-4xl leading-none">{a.score}<span className="ml-1 text-sm text-faint">/100</span></div>
-        <div className="pb-0.5 text-sm text-mute">{a.headline}</div>
-      </div>
-      <div className="mt-4"><ActivityChart txs={txs} win={win} asOf={w.asOf} /></div>
+    <Panel title="Activity" right={<PillTabs active={win} items={WINDOWS.map((x) => ({ key: x, label: x, href: hrefFor(x) }))} />}>
+<div className="activityline">{txs.length.toLocaleString("en-US")} transactions <span>{win==="24h"?"by hour":"by day"}</span></div>
+<div className="mt-3"><ActivityChart txs={txs} win={win} asOf={w.asOf}/></div>
+<details className="stats mt-2"><summary>Activity score: {a.score}/100</summary><p className="text-sm text-mute">{a.headline}</p>
       <dl className="mt-4 divide-y divide-line border-t border-line">
         {a.signals.map((s) => (
           <div key={s.label} className="flex items-baseline justify-between gap-3 py-2">
@@ -82,7 +80,7 @@ export function ActivityPanel({ w, win, hrefFor }: { w: Wallet; win: Window; hre
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-xs text-faint">A description of activity, not a judgement of the wallet. Each point of the score comes from a signal above.</p>
+      <p className="mt-3 text-xs text-faint">A description of activity, not a judgement of the wallet. Each point of the score comes from a signal above.</p></details>
     </Panel>
   );
 }
@@ -99,7 +97,7 @@ export function AssetsPanel({ w, chain, limit }: { w: Wallet; chain: Chain; limi
     <Panel title="Assets" right={<span className="num text-xs text-faint">{w.holdings.length} tokens</span>}>
       {w.holdings.length === 0 ? <p className="text-sm text-mute">No priced holdings found.</p> : (<>
         <div className="flex h-2 overflow-hidden rounded-full bg-bg" role="img" aria-label="Holdings share">
-          {parts.map((p, i) => <div key={p.k} style={{ width: `${(p.v / total) * 100}%`, background: SHADES[i] }} title={`${p.k} ${((p.v / total) * 100).toFixed(1)}%`} />)}
+          {parts.map((p, i) => <div key={`${p.k}-${i}`} style={{ width: `${(p.v / total) * 100}%`, background: SHADES[i] }} title={`${p.k} ${((p.v / total) * 100).toFixed(1)}%`} />)}
         </div>
         <ul className="mt-3 divide-y divide-line">
           {rows.map((h, i) => (
@@ -152,9 +150,13 @@ export function FlowPanel({ w, win, chain, big = false, selected, hrefFor }: { w
       : <g key={e.cp.id}>{body}</g>;
   };
   return (
-    <Panel title="Wallet flow" right={<span className="text-xs text-faint">{hrefFor ? (selected ? "Showing one counterparty" : "Select a node to filter") : `Top counterparties, ${win}`}</span>}>
+    <Panel title="Wallet flow" right={<span className="text-xs text-faint">{hrefFor ? (selected ? "Showing one counterparty" : "Select a counterparty to filter") : `Top counterparties, ${win}`}</span>}>
       {edges.length === 0 ? <p className="text-sm text-mute">No movement in this window.</p> : (
         <div className="scroll-x">
+          <div className="flows-mobile">{[...left,...right].map(e=>{
+            const row=<><span>{e.cp.label}</span><span className="num"><b className="text-accent">In {usd(e.in)}</b>Out {usd(e.out)}</span></>;
+            return <Link key={e.cp.id} aria-current={selected===e.cp.id?"true":undefined} href={hrefFor ? hrefFor(selected===e.cp.id?null:e.cp.id) : `${walletHref(chain.id,w.address,"transactions")}?w=${win}&cp=${encodeURIComponent(e.cp.id)}`}>{row}</Link>;
+          })}</div>
           <svg viewBox={`0 0 600 ${H}`} className="mx-auto w-full min-w-[520px] max-w-[760px]" role="group" aria-label="Wallet flow diagram">
             <text x={0} y={10} fontSize="9" fill="var(--color-faint)" letterSpacing="1">MOSTLY IN FROM</text>
             <text x={600} y={10} fontSize="9" fill="var(--color-faint)" textAnchor="end" letterSpacing="1">MOSTLY OUT TO</text>
@@ -175,13 +177,13 @@ export function FlowPanel({ w, win, chain, big = false, selected, hrefFor }: { w
 /* ---------- transaction rows ---------- */
 export function TxRow({ t, chain, asOf }: { t: Tx; chain: Chain; asOf: number }) {
   return (
-    <li className="flex items-center justify-between gap-3 py-2.5">
+    <li className="transfer flex items-center justify-between gap-3 py-2.5">
       <div className="min-w-0">
         <div className="flex items-center gap-2 text-sm">
           <span className={`num w-16 shrink-0 text-xs ${t.kind === "in" ? "text-accent" : t.kind === "out" ? "text-out" : "text-mute"}`}>{KIND_LABEL[t.kind]}</span>
           <span className="truncate">{t.counterparty.label}</span>
         </div>
-        <div className="num mt-0.5 pl-[4.5rem] text-xs text-faint"><Link href={txHref(chain.id, t.hash)} className="hover:text-accent hover:underline">{short(t.hash)}</Link> · {ago(t.ts, asOf)}</div>
+        <div className="num mt-0.5 sm:pl-[4.5rem] text-xs text-faint"><Link href={txHref(chain.id, t.hash)} className="hover:text-accent hover:underline">{short(t.hash)}</Link> · {ago(t.ts, asOf)}</div>
       </div>
       <div className="text-right">
         <div className="num text-sm">{t.usd === 0 ? "No value" : `${t.kind === "in" ? "+" : t.kind === "out" ? "-" : ""}${usd(t.usd)}`}</div>

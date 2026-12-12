@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { memo } from '../lib/memo.ts';
+let calls=0;
+const load=async()=> ++calls;
+const batch=await Promise.all(Array.from({length:20},()=>memo('w:ethereum:a:1',60000,load)));
+assert.equal(calls,1);
+assert.ok(batch.every(x=>x===1));
+assert.equal(await memo('w:ethereum:a:1',60000,load),1);
+assert.equal(await memo('w:base:a:1',60000,load),2);
+assert.equal(await memo('w:ethereum:a:2',60000,load),3);
+assert.equal(await memo('w:ethereum:a:1',0,load),4);
+await assert.rejects(memo('fail',60000,async()=>{throw Error('offline')}),/offline/);
+assert.equal(await memo('fail',60000,load),5);
+console.log('PASS: 20 concurrent requests, one load; repeat, network, depth, expiry, failure recovery');

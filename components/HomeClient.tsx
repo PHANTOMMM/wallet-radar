@@ -8,20 +8,20 @@ import { walletHref } from "@/lib/links";
 import { RECENT_KEY, WATCH_KEY, useStored, type Recent, type Saved } from "@/lib/useStored";
 
 const SAMPLES: { chain: string; address: string; note: string }[] = [
-  { chain: "ethereum", address: "0xd8da6bf26964af9d7eed9e03e53415d37aa96045", note: "vitalik.eth, a busy personal wallet" },
-  { chain: "ethereum", address: "0x28c6c06298d514db089934071355e5743bf21d60", note: "Binance hot wallet, very high volume" },
-  { chain: "bnb", address: "0xf977814e90da44bfa03b6295a0616a897441acec", note: "Binance cold wallet on BNB Chain" },
+  { chain: "ethereum", address: "0xd8da6bf26964af9d7eed9e03e53415d37aa96045", note: "vitalik.eth" },
+  { chain: "ethereum", address: "0x28c6c06298d514db089934071355e5743bf21d60", note: "Binance hot wallet" },
+  { chain: "bnb", address: "0xf977814e90da44bfa03b6295a0616a897441acec", note: "Binance cold wallet" },
 ];
 
 export function SampleList() {
   return (
-    <section className="mt-10">
-      <div className="mb-2 text-[11px] uppercase tracking-[0.08em] text-faint">Try a sample</div>
+    <section className="samples mt-10">
+      <div className="mb-3 text-lg font-bold">Public wallets</div>
       <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
         {SAMPLES.map((s) => (
           <li key={s.address}>
-            <Link href={walletHref(s.chain, s.address)} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-raised">
-              <div className="min-w-0"><div className="num truncate text-sm">{short(s.address)}</div><div className="truncate text-xs text-faint">{s.note}</div></div>
+            <Link prefetch={false} href={walletHref(s.chain, s.address)} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-raised">
+              <div className="min-w-0"><div className="truncate text-base font-medium">{s.note}</div><div className="hash truncate text-xs text-faint">{short(s.address)}</div></div>
               <span className="shrink-0 text-xs text-faint">{chainById(s.chain).name}</span>
             </Link>
           </li>
@@ -36,12 +36,12 @@ export function RecentList() {
   if (!ready || recent.length === 0) return null;
   return (
     <section className="mt-8">
-      <div className="mb-2 text-[11px] uppercase tracking-[0.08em] text-faint">Recent</div>
+      <div className="mb-3 text-lg font-bold">Recent scans</div>
       <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
         {recent.map((r) => (
           <li key={r.chain + r.address}>
-            <Link href={walletHref(r.chain, r.address)} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-raised">
-              <span className="num text-sm">{short(r.address)}</span><span className="text-xs text-faint">{chainById(r.chain).name}</span>
+            <Link prefetch={false} href={walletHref(r.chain, r.address)} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-raised">
+              <span className="hash text-sm">{short(r.address)}</span><span className="text-xs text-faint">{chainById(r.chain).name}</span>
             </Link>
           </li>
         ))}
