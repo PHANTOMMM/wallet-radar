@@ -6,3 +6,5 @@ assert.ok(html('scan').includes('Auto-detect') && html('scan').includes('Wallet 
 assert.ok(html('watchlist').includes('Mobile navigation') && html('index').includes('Light mode') && !html('index').includes('<dialog'), 'Direct mobile navigation and theme switch');
 assert.ok(html('index').includes('Rotate radar') && html('scan').includes('Clear search'), 'Interactive radar and clearable scanner');
 assert.ok(html('scan').includes('Choose network') && html('scan').includes('aria-expanded="false"'), 'Network picker');
+const cta = html('index').match(/<a [^>]*>Explore a wallet[\s\S]*?<\/a>/)?.[0] ?? '';
+assert.ok(cta.includes('href="/scan"') && cta.includes('<svg') && !cta.includes('↗'), 'Use a vector arrow on the scanner link');
