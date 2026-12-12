@@ -3,7 +3,9 @@ import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-500.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
-import "./globals.css";
+import '@fontsource-variable/dm-sans/wght.css';
+
+import './globals.css';
 import "./navigation.css";
 import { SiteFooter, SiteHeader } from "@/components/Shell";
 
@@ -19,7 +21,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0c0d0f",
+  themeColor: "#090d0d",
 };
 
 export default function RootLayout({
