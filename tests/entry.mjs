@@ -1,8 +1,6 @@
-import { readFileSync } from "node:fs";
-import assert from "node:assert/strict";
-const html = readFileSync(".next/server/app/index.html", "utf8");
-assert.ok(
-  html.includes('aria-label="Network"') &&
-    html.includes('aria-label="Wallet address or transaction hash"'),
-  "Home must offer direct lookup",
-);
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const html = path => readFileSync(`.next/server/app/${path}.html`, 'utf8');
+assert.ok(html('index').includes('Explore a wallet') && !html('index').includes('<form'), 'Separate welcome page');
+assert.ok(html('scan').includes('Auto-detect') && html('scan').includes('Wallet address or transaction hash'));
+assert.ok(html('watchlist').includes('Open navigation'));
