@@ -18,6 +18,7 @@ function keyOrThrow() {
   return k;
 }
 function wrap(chain: Chain, e: unknown): never {
+  if (e instanceof Error && e.name === 'LookupLimit') throw new AppError(429, 'Too many lookups. Retry in a minute.');
   const m = (e as Error).message;
   if (m === "NOT_ENABLED") throw new AppError(503, `${chain.name} is not switched on for this API key yet`);
   if (m === "NOT_FOUND") throw new AppError(404, "Not found on this network");

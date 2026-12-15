@@ -19,16 +19,18 @@ export default function WatchlistPage() {
   useEffect(() => {
     if (!ready) return;
     let dead = false;
-    list.forEach((s, i) => {
+    const controller = new AbortController();
+    const timers = list.map((s, i) => {
       const k = s.chain + s.address;
-      setTimeout(() => { // stagger so a long list does not hit the API all at once
-        fetch(`/api/wallet?address=${s.address}&chain=${s.chain}`)
+      return setTimeout(() => {
+        if (dead) return;
+        fetch(`/api/wallet?address=${encodeURIComponent(s.address)}&chain=${encodeURIComponent(s.chain)}`, {signal: controller.signal})
           .then((r) => r.json().then((j) => ({ ok: r.ok, j })))
           .then(({ ok, j }) => { if (dead) return; setLive((p) => ({ ...p, [k]: ok ? { balance: j.balance, holdings: j.holdings.length, last: j.txs[0]?.ts ?? null, asOf: j.asOf } : { balance: 0, holdings: 0, last: null, asOf: 0, err: j.error ?? "Could not load" } })); if (ok) setList((p) => p.map((x) => (x.chain === s.chain && x.address === s.address ? { ...x, balance: j.balance, ts: j.asOf } : x))); })
           .catch(() => { if (!dead) setLive((p) => ({ ...p, [k]: { balance: 0, holdings: 0, last: null, asOf: 0, err: "Could not load" } })); });
-      }, i * 250);
+      }, i * 1100);
     });
-    return () => { dead = true; };
+    return () => { dead = true; timers.forEach(clearTimeout); controller.abort(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, list.length]);
 
